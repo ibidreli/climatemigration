@@ -68,6 +68,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, PercentFormatter
 import numpy as np
 import pandas as pd
 
@@ -92,6 +93,7 @@ def prozent(x, nachkomma=1, vorzeichen=False):
 
 
 pd.set_option("display.float_format", lambda x: zahl(x, 3))
+TAUSEND = FuncFormatter(lambda x, _: zahl(x))  # Achsenbeschriftung mit Tausendertrennzeichen
 
 # %% [markdown]
 # ## **2.1) Problemstellung und Systemgrenzen**
@@ -281,7 +283,7 @@ raten.style.format(lambda x: prozent(x, 2))
 # $$\log(Y_t) = a + b \log(N_t) + c \, (t - \bar{t})$$
 #
 # 2. $Y_t$ ist der Ertrag, $N_t$ der Niederschlagsindex, $b$ die Elastizität und $c$ der Trend pro Jahr
-# 3. Erträge und Niederschlag grafisch vergleichen
+# 3. Erträge und Niederschlag grafisch vergleichen. Links der Ertrag pro Jahr mit dem Niederschlagsindex als Balken (rot = mindestens 8 % unter dem Mittel), rechts der Ertrag relativ zum Mittel gegen den Niederschlagsindex mit der Jahreszahl je Punkt
 #
 # Der Trendterm ist nötig, weil die Erträge seit **2009** steigen und die Jahre ab **2019** überdurchschnittlich nass waren. Ohne Trend würde der Anstieg fälschlich dem Niederschlag zugeschrieben.
 
@@ -323,16 +325,39 @@ display(schaetzung.style.format({"n": "{:.0f}", "elastizitaet": "{:.2f}", "se_el
                                  "trend": lambda x: prozent(x), "se_trend": lambda x: prozent(x),
                                  "r2": "{:.2f}"}))
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 3.8))
+ns_index = niederschlag.loc[ertrag.index.min():ertrag.index.max()] / ref
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+
+# Links: Ertrag als Linien, Niederschlagsindex als Balken (rot = mindestens 8 % unter dem Mittel)
+ax_ns = axes[0].twinx()
+ax_ns.bar(ns_index.index, ns_index, width=0.7, alpha=0.35, zorder=0,
+          color=["#c9302c" if v < 0.92 else "#9cc3e6" for v in ns_index])
+ax_ns.axhline(1, color="grey", lw=0.8, ls=":")
+ax_ns.set(ylim=(0, 1.6), ylabel=f"Niederschlagsindex (Balken, 1 = {ref:.0f} mm)")
+axes[0].set_zorder(ax_ns.get_zorder() + 1)
+axes[0].patch.set_visible(False)
 for k in ertrag.columns:
     ertrag[k].dropna().plot(ax=axes[0], marker="o", label=k)
-axes[0].set(title="Ertrag (kg/ha)", xlabel="Jahr der Regenzeit")
-axes[0].legend()
-for k in ertrag.columns:
+axes[0].set(title="Ertrag (Linien) und Niederschlag (Balken) pro Jahr", xlabel="Jahr der Regenzeit",
+            ylabel="Ertrag (kg/ha)", ylim=(600, 1750))
+axes[0].annotate(f"2011: trocken ({ns_index[2011]:.2f}),\nbeide Ernten tief", xy=(2011, ertrag.loc[2011].min() + 30),
+                 xytext=(2012.3, 640), fontsize=9, arrowprops=dict(arrowstyle="->"))
+axes[0].text(2015.5, 1560, "keine\nErtragsdaten", ha="center", fontsize=8, color="grey")
+axes[0].legend(loc="lower right")
+
+# Rechts: Ertrag relativ zum Mittel gegen Niederschlagsindex, mit Jahreszahl je Punkt
+for i, k in enumerate(ertrag.columns):
     e = ertrag[k].dropna()
-    axes[1].scatter(niederschlag.reindex(e.index) / ref, e / e.mean(), label=k)
-axes[1].set(title="Ertrag relativ zum Mittel gegen Niederschlagsindex", xlabel="Niederschlagsindex", ylabel="Ertrag / Mittel")
-axes[1].legend()
+    x, y = niederschlag.reindex(e.index) / ref, e / e.mean()
+    punkte = axes[1].scatter(x, y, label=k, zorder=3)
+    for jahr in e.index:
+        axes[1].annotate(str(jahr), (x[jahr], y[jahr]), xytext=(5, 4 if i == 0 else -9), textcoords="offset points",
+                         fontsize=7.5, color=punkte.get_facecolor()[0])
+axes[1].axvline(1, color="grey", lw=0.8, ls=":")
+axes[1].axhline(1, color="grey", lw=0.8, ls=":")
+axes[1].set(title="Ertrag relativ zum Mittel gegen Niederschlagsindex",
+            xlabel=f"Niederschlagsindex (Niederschlag des Jahres / {ref:.0f} mm)", ylabel="Ertrag / Mittel der Kultur", xlim=(0.77, 1.33))
+axes[1].legend(loc="upper left", fontsize=9)
 fig.tight_layout()
 plt.show()
 
@@ -790,6 +815,10 @@ basis["haushaltseinkommen_index"].plot(ax=axes[1, 0], label="Haushaltseinkommen 
 basis["nahrung_pk_index"].plot(ax=axes[1, 0], label="Nahrung pro Person")
 axes[1, 0].legend(fontsize=8)
 basis["abgewanderte"].plot(ax=axes[1, 1], title="Abgewanderte Personen im Netzwerk")
+for ax, ylabel in zip(axes.flat, ["Personen", "Personen pro Jahr", "Index", "Personen"]):
+    ax.set(ylabel=ylabel, xlabel="Jahr")
+    if ylabel != "Index":
+        ax.yaxis.set_major_formatter(TAUSEND)
 for ax in axes.flat:
     ax.axvline(2023, color="grey", ls="--", lw=1)
 fig.tight_layout()
@@ -884,7 +913,8 @@ basis.loc[2013:2023, "bevoelkerung"].plot(ax=ax, label="Modell")
 ax.scatter(bev_beobachtet.index, bev_beobachtet.values, color="black", zorder=3, label="Volkszählung")
 ax.scatter(bev_schaetzung.index, bev_schaetzung.values, marker="x", color="grey", zorder=3,
            label="ANSD-Schätzung bzw. -Projektion (keine Messung)")
-ax.set(title="Bevölkerung (Personen)", xlabel="Jahr")
+ax.set(title="Bevölkerung (Personen)", xlabel="Jahr", ylabel="Personen")
+ax.yaxis.set_major_formatter(TAUSEND)
 ax.legend(fontsize=8)
 
 ax = axes[1]
@@ -892,7 +922,8 @@ basis.loc[2013:2023, "abwanderungsrate"].plot(ax=ax, label="Modell")
 for (start, ende), fenster in [((2008, 2013), "Fenster 2008-2013"), ((2018, 2023), "Fenster 2018-2023")]:
     ax.hlines(raten.loc[fenster, "wegzug"], start, ende, color="black", lw=2)
 ax.plot([], [], color="black", lw=2, label="Volkszählung, Mittel des Fünfjahresfensters")
-ax.set(title="Abwanderungsrate (1/Jahr)", xlabel="Jahr")
+ax.set(title="Abwanderungsrate (Wegzüge pro Jahr)", xlabel="Jahr", ylabel="Anteil der Bevölkerung pro Jahr")
+ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=1))
 ax.legend(fontsize=8)
 fig.tight_layout()
 plt.show()
@@ -1120,10 +1151,11 @@ for name, df in laeufe.items():
     df["abwanderung"].plot(ax=axes[0], label=name)
     df["bevoelkerung"].plot(ax=axes[1], label=name)
 bev_projektion.loc[2024:2050].plot(ax=axes[1], label="ANSD-Projektion", ls="--", color="black")
-axes[0].set(title="Abwanderung (Personen/Jahr)", xlabel="Jahr")
-axes[1].set(title="Bevölkerung (Personen)", xlabel="Jahr")
+axes[0].set(title="Abwanderung (Personen/Jahr)", xlabel="Jahr", ylabel="Personen pro Jahr")
+axes[1].set(title="Bevölkerung (Personen)", xlabel="Jahr", ylabel="Personen")
 for ax in axes:
     ax.axvline(2023, color="grey", ls="--", lw=1)
+    ax.yaxis.set_major_formatter(TAUSEND)
     ax.legend()
 fig.tight_layout()
 plt.show()
