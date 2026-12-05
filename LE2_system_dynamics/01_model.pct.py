@@ -37,7 +37,7 @@
 # | `2.5) Basislauf` | Entwicklung ohne zusätzliche Dürren |
 # | `2.6) Validierung` | Backtest, Test ausserhalb der Stichprobe, numerische Robustheit, Plausibilitätsprüfung |
 # | `2.7) Szenarien` | wiederkehrende Dürren und trockeneres Klima |
-# | `2.8) Sensitivität` | Parameterbandbreiten, Verzögerung, Ertragstrend, R1 oder B1 |
+# | `2.8) Sensitivität` | Parameterbandbreiten, Verzögerung, Ertragstrend, R1 oder B1, Flächengrenze |
 # | `2.9) Erkenntnisse und Limitationen` | Zusammenfassung und Grenzen des Modells |
 #
 # ## **Glossar**
@@ -1398,6 +1398,55 @@ plt.show()
 # - **Richtung:** Je stärker die Produktion an den Arbeitskräften hängt, desto tiefer ist die Abwanderung. Mit `elast_arbeit` = 1.5 sinkt sie auf **107'654** Personen, ohne Abhängigkeit (`elast_arbeit` = 0) steigt sie auf **326'129**
 # - **Grund:** Die Bevölkerung wächst trotz Abwanderung. Eine stärkere Abhängigkeit von Arbeitskräften heisst dann, dass die wachsende Bevölkerung auch mehr produziert
 # - **Folgerung:** Eine Abwanderungsspirale über fehlende Arbeitskräfte entsteht nur bei schrumpfender Bevölkerung. Das kommt unter den beobachteten Wachstumsraten nicht vor
+
+# %% [markdown]
+# ### **2.8.5) Flächengrenze**
+#
+# Land ist endlich, und in der Landwirtschaft bestimmt der knappste Faktor die Produktion (Minimumgesetz nach Liebig). Das Modell kennt keine Flächengrenze. Deshalb wird grob abgeschätzt, wann das Land knapp wird.
+#
+# **Daten (raw):**
+# - `ansd_flaeche_kaffrine.csv`: Fläche der Region, klassierte Wälder, bebaute Fläche aller Kulturen
+#
+# **Vorgehen:**
+# 1. Verfügbares Land = Fläche der Region minus klassierte Wälder
+# 2. Fläche pro Kopf = bebaute Fläche **2023** / Bevölkerung **2023**
+# 3. Jahr bestimmen, in dem die Bevölkerung des Basislaufs mehr Land braucht als verfügbar ist
+
+# %%
+#------------------------------------------------------------------------------
+# Flächengrenze abschätzen
+#------------------------------------------------------------------------------
+flaeche = pd.read_csv(DATA_RAW / "ansd_flaeche_kaffrine.csv")
+a_region = flaeche.loc[flaeche["groesse"] == "flaeche_region", "wert"].iloc[0]
+a_wald = flaeche.loc[flaeche["groesse"] == "waelder_klassiert", "wert"].iloc[0]
+a_verfuegbar = a_region - a_wald
+bebaut_2023 = flaeche.query("groesse == 'bebaute_flaeche' and jahr == 2023")["wert"].sum()
+a_kopf = bebaut_2023 / lade_bevoelkerung("Volkszaehlung")[2023]
+
+bedarf = basis["bevoelkerung"] * a_kopf
+jahr_grenze = bedarf[bedarf > a_verfuegbar].index.min()
+
+display(pd.DataFrame({
+    "Wert": [zahl(a_region), zahl(a_verfuegbar), zahl(a_kopf, 2), str(jahr_grenze)],
+    "Einheit": ["ha", "ha", "ha/Person", "Jahr"],
+    "Art": ["Daten", "eigene Rechnung", "eigene Rechnung", "Modell"],
+}, index=["Fläche der Region", "Verfügbares Land", "Fläche pro Kopf 2023", "Land knapp ab"]))
+
+fig, ax = plt.subplots(figsize=(8, 4))
+bedarf.plot(ax=ax, label="Flächenbedarf im Basislauf")
+ax.axhline(a_verfuegbar, color="grey", ls="--", label="Verfügbares Land")
+ax.set(title="Flächenbedarf und verfügbares Land", xlabel="Jahr", ylabel="ha")
+ax.yaxis.set_major_formatter(TAUSEND)
+ax.legend()
+plt.show()
+
+# %% [markdown]
+# #### **Erkenntnisse**
+#
+# Das Land wird um **2040** knapp, also vor dem Ende des Horizonts.
+#
+# - **Modell:** Mit `elast_arbeit` = **0.3** wächst die Produktion ohnehin langsamer als die Bevölkerung. Die Flächengrenze stützt diese Annahme, ein Umbau des Modells ist nicht nötig
+# - **Unsicherheit:** Das verfügbare Land ist eine Obergrenze, Siedlungen und Weideland sind nicht abgezogen. Die Grenze liegt eher früher
 #
 # Damit sind Struktur, Validierung, Szenarien und Sensitivität beisammen und können zusammengefasst werden.
 
@@ -1426,6 +1475,7 @@ plt.show()
 # **Limitationen der Struktur**
 # - Nur dauerhafte Abwanderung, saisonale Migration ist rund viermal häufiger und wäre ein anderes Modell
 # - Keine Altersstruktur, konstantes natürliches Wachstum ab **2024**, keine eigene Wasserbilanz
+# - Keine Flächengrenze im Modell. Laut Abschätzung in `2.8.5) Flächengrenze` wird das Land um **2040** knapp
 # - Ein Ertragsindex für Hirse und Erdnuss, obwohl beide unterschiedlich auf Regen reagieren
 # - Der Jahresschritt unterschätzt die kumulierte Abwanderung um rund **3 %**
 # - Die Nichtlinearitäten aus LE1 sind vereinfacht. Der Ertrag sinkt linear mit dem Niederschlag, ein Ernteausfall unter einer Mindestmenge Regen fehlt. Ebenso fehlen sehr arme Haushalte, die sich das Wegziehen nicht leisten können. Beides wäre ein Fall für ein agentenbasiertes Modell (LE3)
