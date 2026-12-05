@@ -35,9 +35,9 @@
 # | `2.3) Modellstruktur` | Stocks, Flows, Converter, Verzögerung, Schleifen, Umsetzung in BPTK-Py |
 # | `2.4) Zeitschritt und Parameter` | Zeithorizont, Parametertabelle, Kalibrierung |
 # | `2.5) Basislauf` | Entwicklung ohne zusätzliche Dürren |
-# | `2.6) Validierung` | Backtest, Test ausserhalb der Stichprobe, numerische Robustheit, Plausibilitätsprüfung |
+# | `2.6) Validierung` | Backtest, Test ausserhalb der Stichprobe, numerische Robustheit, Plausibilitätsprüfung, weitere Backtests |
 # | `2.7) Szenarien` | wiederkehrende Dürren und trockeneres Klima |
-# | `2.8) Sensitivität` | Parameterbandbreiten, Verzögerung, Ertragstrend, R1 oder B1 |
+# | `2.8) Sensitivität` | Parameterbandbreiten, Verzögerung, Ertragstrend, R1 oder B1, Flächengrenze |
 # | `2.9) Erkenntnisse und Limitationen` | Zusammenfassung und Grenzen des Modells |
 #
 # ## **Glossar**
@@ -68,6 +68,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, PercentFormatter
 import numpy as np
 import pandas as pd
 
@@ -92,6 +93,7 @@ def prozent(x, nachkomma=1, vorzeichen=False):
 
 
 pd.set_option("display.float_format", lambda x: zahl(x, 3))
+TAUSEND = FuncFormatter(lambda x, _: zahl(x))  # Achsenbeschriftung mit Tausendertrennzeichen
 
 # %% [markdown]
 # ## **2.1) Problemstellung und Systemgrenzen**
@@ -281,7 +283,7 @@ raten.style.format(lambda x: prozent(x, 2))
 # $$\log(Y_t) = a + b \log(N_t) + c \, (t - \bar{t})$$
 #
 # 2. $Y_t$ ist der Ertrag, $N_t$ der Niederschlagsindex, $b$ die Elastizität und $c$ der Trend pro Jahr
-# 3. Erträge und Niederschlag grafisch vergleichen
+# 3. Erträge und Niederschlag grafisch vergleichen. Links der Ertrag pro Jahr mit dem Niederschlagsindex als Balken (rot = mindestens 8 % unter dem Mittel), rechts der Ertrag relativ zum Mittel gegen den Niederschlagsindex mit der Jahreszahl je Punkt
 #
 # Der Trendterm ist nötig, weil die Erträge seit **2009** steigen und die Jahre ab **2019** überdurchschnittlich nass waren. Ohne Trend würde der Anstieg fälschlich dem Niederschlag zugeschrieben.
 
@@ -323,16 +325,39 @@ display(schaetzung.style.format({"n": "{:.0f}", "elastizitaet": "{:.2f}", "se_el
                                  "trend": lambda x: prozent(x), "se_trend": lambda x: prozent(x),
                                  "r2": "{:.2f}"}))
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 3.8))
+ns_index = niederschlag.loc[ertrag.index.min():ertrag.index.max()] / ref
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+
+# Links: Ertrag als Linien, Niederschlagsindex als Balken (rot = mindestens 8 % unter dem Mittel)
+ax_ns = axes[0].twinx()
+ax_ns.bar(ns_index.index, ns_index, width=0.7, alpha=0.35, zorder=0,
+          color=["#c9302c" if v < 0.92 else "#9cc3e6" for v in ns_index])
+ax_ns.axhline(1, color="grey", lw=0.8, ls=":")
+ax_ns.set(ylim=(0, 1.6), ylabel=f"Niederschlagsindex (Balken, 1 = {ref:.0f} mm)")
+axes[0].set_zorder(ax_ns.get_zorder() + 1)
+axes[0].patch.set_visible(False)
 for k in ertrag.columns:
     ertrag[k].dropna().plot(ax=axes[0], marker="o", label=k)
-axes[0].set(title="Ertrag (kg/ha)", xlabel="Jahr der Regenzeit")
-axes[0].legend()
-for k in ertrag.columns:
+axes[0].set(title="Ertrag (Linien) und Niederschlag (Balken) pro Jahr", xlabel="Jahr der Regenzeit",
+            ylabel="Ertrag (kg/ha)", ylim=(600, 1750))
+axes[0].annotate(f"2011: trocken ({ns_index[2011]:.2f}),\nbeide Ernten tief", xy=(2011, ertrag.loc[2011].min() + 30),
+                 xytext=(2012.3, 640), fontsize=9, arrowprops=dict(arrowstyle="->"))
+axes[0].text(2015.5, 1560, "keine\nErtragsdaten", ha="center", fontsize=8, color="grey")
+axes[0].legend(loc="lower right")
+
+# Rechts: Ertrag relativ zum Mittel gegen Niederschlagsindex, mit Jahreszahl je Punkt
+for i, k in enumerate(ertrag.columns):
     e = ertrag[k].dropna()
-    axes[1].scatter(niederschlag.reindex(e.index) / ref, e / e.mean(), label=k)
-axes[1].set(title="Ertrag relativ zum Mittel gegen Niederschlagsindex", xlabel="Niederschlagsindex", ylabel="Ertrag / Mittel")
-axes[1].legend()
+    x, y = niederschlag.reindex(e.index) / ref, e / e.mean()
+    punkte = axes[1].scatter(x, y, label=k, zorder=3)
+    for jahr in e.index:
+        axes[1].annotate(str(jahr), (x[jahr], y[jahr]), xytext=(5, 4 if i == 0 else -9), textcoords="offset points",
+                         fontsize=7.5, color=punkte.get_facecolor()[0])
+axes[1].axvline(1, color="grey", lw=0.8, ls=":")
+axes[1].axhline(1, color="grey", lw=0.8, ls=":")
+axes[1].set(title="Ertrag relativ zum Mittel gegen Niederschlagsindex",
+            xlabel=f"Niederschlagsindex (Niederschlag des Jahres / {ref:.0f} mm)", ylabel="Ertrag / Mittel der Kultur", xlim=(0.77, 1.33))
+axes[1].legend(loc="upper left", fontsize=9)
 fig.tight_layout()
 plt.show()
 
@@ -790,6 +815,10 @@ basis["haushaltseinkommen_index"].plot(ax=axes[1, 0], label="Haushaltseinkommen 
 basis["nahrung_pk_index"].plot(ax=axes[1, 0], label="Nahrung pro Person")
 axes[1, 0].legend(fontsize=8)
 basis["abgewanderte"].plot(ax=axes[1, 1], title="Abgewanderte Personen im Netzwerk")
+for ax, ylabel in zip(axes.flat, ["Personen", "Personen pro Jahr", "Index", "Personen"]):
+    ax.set(ylabel=ylabel, xlabel="Jahr")
+    if ylabel != "Index":
+        ax.yaxis.set_major_formatter(TAUSEND)
 for ax in axes.flat:
     ax.axvline(2023, color="grey", ls="--", lw=1)
 fig.tight_layout()
@@ -884,7 +913,8 @@ basis.loc[2013:2023, "bevoelkerung"].plot(ax=ax, label="Modell")
 ax.scatter(bev_beobachtet.index, bev_beobachtet.values, color="black", zorder=3, label="Volkszählung")
 ax.scatter(bev_schaetzung.index, bev_schaetzung.values, marker="x", color="grey", zorder=3,
            label="ANSD-Schätzung bzw. -Projektion (keine Messung)")
-ax.set(title="Bevölkerung (Personen)", xlabel="Jahr")
+ax.set(title="Bevölkerung (Personen)", xlabel="Jahr", ylabel="Personen")
+ax.yaxis.set_major_formatter(TAUSEND)
 ax.legend(fontsize=8)
 
 ax = axes[1]
@@ -892,7 +922,8 @@ basis.loc[2013:2023, "abwanderungsrate"].plot(ax=ax, label="Modell")
 for (start, ende), fenster in [((2008, 2013), "Fenster 2008-2013"), ((2018, 2023), "Fenster 2018-2023")]:
     ax.hlines(raten.loc[fenster, "wegzug"], start, ende, color="black", lw=2)
 ax.plot([], [], color="black", lw=2, label="Volkszählung, Mittel des Fünfjahresfensters")
-ax.set(title="Abwanderungsrate (1/Jahr)", xlabel="Jahr")
+ax.set(title="Abwanderungsrate (Wegzüge pro Jahr)", xlabel="Jahr", ylabel="Anteil der Bevölkerung pro Jahr")
+ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=1))
 ax.legend(fontsize=8)
 fig.tight_layout()
 plt.show()
@@ -1072,6 +1103,30 @@ print("Alle Prüfungen bestanden")
 # - **Wertebereich:** Keine negativen Bestände oder Raten
 # - **Richtung:** Ein trockeneres Klima erhöht die Abwanderung
 # - **Dokumentation:** Jeder Parameter hat Einheit, Quelle und Status
+
+# %% [markdown]
+# ### **2.6.5) Weitere Backtests**
+#
+# Ein Modell lässt sich nicht als richtig beweisen. Ein Backtest kann nur zeigen, dass es stimmen kann, oder dass es falsch ist. Je unabhängiger die Vergleichsdaten, desto mehr sagt ein bestandener Test aus.
+#
+# **Ausgangslage:**
+# - Die Wegzüge in `2.6.1)` passen zwangsläufig
+#     - `abwanderungsrate_basis` wurde so eingestellt, dass das Modell die **27'588** Wegzüge **2018** bis **2023** der Volkszählung trifft
+#     - Ein Vergleich mit genau diesen Wegzügen bestätigt deshalb nur die Kalibrierung, nicht das Modell
+# - Echt geprüft sind nur die Bevölkerung **2023** und der Netzwerkanteil
+#
+# **Mögliche weitere Backtests:**
+#
+# | Test | Vorgehen | Benötigte Daten | Modell fällt durch, wenn | Verfügbar |
+# |---|---|---|---|---|
+# | Transfer | Modell mit denselben Parametern auf eine andere Region anwenden, etwa Kaolack, nur Anfangswerte und Niederschlag austauschen | Volkszählungen **2013** und **2023**, Niederschlag, Erträge der Region | Bevölkerung oder Wegzüge **2023** deutlich stärker abweichen als in Kaffrine | Volkszählungen und CHIRPS ja, Erträge zu prüfen |
+# | Jährliche Flüsse | Simulierte Wegzüge Jahr für Jahr mit einer jährlichen Reihe vergleichen | Wegzüge und Zuzüge pro Jahr | die Abwanderung ein Jahr nach einer Dürre nicht steigt, etwa **2015** nach **2014** | nein, nur Fünfjahresfenster |
+# | Produktion pro Kopf | Simulierten Produktionsindex pro Kopf mit Fläche mal Ertrag pro Kopf aus den Erhebungen vergleichen | Fläche und Ertrag aller Kulturen, Bevölkerung pro Jahr | die Produktion in den Daten klar anders mit der Bevölkerung wächst als mit `elast_arbeit` = **0.3** | teilweise, ANSD SES **2009** bis **2013** und **2017** bis **2023** mit Lücken |
+#
+# **Einordnung:**
+# - **Am einfachsten umsetzbar:** der Transfer, weil Volkszählungen und Niederschlag für alle Regionen vorliegen
+# - **Am aussagekräftigsten für die Leitfrage:** eine jährliche Migrationsreihe, weil nur sie die Wirkung einzelner Dürren zeigt. Sie fehlt aber
+# - **Hinweis aus den Daten:** Die bebaute Fläche pro Kopf stieg von **2013** bis **2023** (siehe `2.8.5) Flächengrenze`). Das deutet darauf hin, dass `elast_arbeit` = **0.3** die Produktion bis **2023** eher unterschätzt
 #
 # Das validierte Modell kann nun für Szenarien verwendet werden.
 
@@ -1120,10 +1175,11 @@ for name, df in laeufe.items():
     df["abwanderung"].plot(ax=axes[0], label=name)
     df["bevoelkerung"].plot(ax=axes[1], label=name)
 bev_projektion.loc[2024:2050].plot(ax=axes[1], label="ANSD-Projektion", ls="--", color="black")
-axes[0].set(title="Abwanderung (Personen/Jahr)", xlabel="Jahr")
-axes[1].set(title="Bevölkerung (Personen)", xlabel="Jahr")
+axes[0].set(title="Abwanderung (Personen/Jahr)", xlabel="Jahr", ylabel="Personen pro Jahr")
+axes[1].set(title="Bevölkerung (Personen)", xlabel="Jahr", ylabel="Personen")
 for ax in axes:
     ax.axvline(2023, color="grey", ls="--", lw=1)
+    ax.yaxis.set_major_formatter(TAUSEND)
     ax.legend()
 fig.tight_layout()
 plt.show()
@@ -1366,6 +1422,55 @@ plt.show()
 # - **Richtung:** Je stärker die Produktion an den Arbeitskräften hängt, desto tiefer ist die Abwanderung. Mit `elast_arbeit` = 1.5 sinkt sie auf **107'654** Personen, ohne Abhängigkeit (`elast_arbeit` = 0) steigt sie auf **326'129**
 # - **Grund:** Die Bevölkerung wächst trotz Abwanderung. Eine stärkere Abhängigkeit von Arbeitskräften heisst dann, dass die wachsende Bevölkerung auch mehr produziert
 # - **Folgerung:** Eine Abwanderungsspirale über fehlende Arbeitskräfte entsteht nur bei schrumpfender Bevölkerung. Das kommt unter den beobachteten Wachstumsraten nicht vor
+
+# %% [markdown]
+# ### **2.8.5) Flächengrenze**
+#
+# Land ist endlich, und in der Landwirtschaft bestimmt der knappste Faktor die Produktion (Minimumgesetz nach Liebig). Das Modell kennt keine Flächengrenze. Deshalb wird grob abgeschätzt, wann das Land knapp wird.
+#
+# **Daten (raw):**
+# - `ansd_flaeche_kaffrine.csv`: Fläche der Region, klassierte Wälder, bebaute Fläche aller Kulturen
+#
+# **Vorgehen:**
+# 1. Verfügbares Land = Fläche der Region minus klassierte Wälder
+# 2. Fläche pro Kopf = bebaute Fläche **2023** / Bevölkerung **2023**
+# 3. Jahr bestimmen, in dem die Bevölkerung des Basislaufs mehr Land braucht als verfügbar ist
+
+# %%
+#------------------------------------------------------------------------------
+# Flächengrenze abschätzen
+#------------------------------------------------------------------------------
+flaeche = pd.read_csv(DATA_RAW / "ansd_flaeche_kaffrine.csv")
+a_region = flaeche.loc[flaeche["groesse"] == "flaeche_region", "wert"].iloc[0]
+a_wald = flaeche.loc[flaeche["groesse"] == "waelder_klassiert", "wert"].iloc[0]
+a_verfuegbar = a_region - a_wald
+bebaut_2023 = flaeche.query("groesse == 'bebaute_flaeche' and jahr == 2023")["wert"].sum()
+a_kopf = bebaut_2023 / lade_bevoelkerung("Volkszaehlung")[2023]
+
+bedarf = basis["bevoelkerung"] * a_kopf
+jahr_grenze = bedarf[bedarf > a_verfuegbar].index.min()
+
+display(pd.DataFrame({
+    "Wert": [zahl(a_region), zahl(a_verfuegbar), zahl(a_kopf, 2), str(jahr_grenze)],
+    "Einheit": ["ha", "ha", "ha/Person", "Jahr"],
+    "Art": ["Daten", "eigene Rechnung", "eigene Rechnung", "Modell"],
+}, index=["Fläche der Region", "Verfügbares Land", "Fläche pro Kopf 2023", "Land knapp ab"]))
+
+fig, ax = plt.subplots(figsize=(8, 4))
+bedarf.plot(ax=ax, label="Flächenbedarf im Basislauf")
+ax.axhline(a_verfuegbar, color="grey", ls="--", label="Verfügbares Land")
+ax.set(title="Flächenbedarf und verfügbares Land", xlabel="Jahr", ylabel="ha")
+ax.yaxis.set_major_formatter(TAUSEND)
+ax.legend()
+plt.show()
+
+# %% [markdown]
+# #### **Erkenntnisse**
+#
+# Das Land wird um **2040** knapp, also vor dem Ende des Horizonts.
+#
+# - **Modell:** Mit `elast_arbeit` = **0.3** wächst die Produktion ohnehin langsamer als die Bevölkerung. Die Flächengrenze stützt diese Annahme, ein Umbau des Modells ist nicht nötig
+# - **Unsicherheit:** Das verfügbare Land ist eine Obergrenze, Siedlungen und Weideland sind nicht abgezogen. Die Grenze liegt eher früher
 #
 # Damit sind Struktur, Validierung, Szenarien und Sensitivität beisammen und können zusammengefasst werden.
 
@@ -1394,6 +1499,7 @@ plt.show()
 # **Limitationen der Struktur**
 # - Nur dauerhafte Abwanderung, saisonale Migration ist rund viermal häufiger und wäre ein anderes Modell
 # - Keine Altersstruktur, konstantes natürliches Wachstum ab **2024**, keine eigene Wasserbilanz
+# - Keine Flächengrenze im Modell. Laut Abschätzung in `2.8.5) Flächengrenze` wird das Land um **2040** knapp
 # - Ein Ertragsindex für Hirse und Erdnuss, obwohl beide unterschiedlich auf Regen reagieren
 # - Der Jahresschritt unterschätzt die kumulierte Abwanderung um rund **3 %**
 # - Die Nichtlinearitäten aus LE1 sind vereinfacht. Der Ertrag sinkt linear mit dem Niederschlag, ein Ernteausfall unter einer Mindestmenge Regen fehlt. Ebenso fehlen sehr arme Haushalte, die sich das Wegziehen nicht leisten können. Beides wäre ein Fall für ein agentenbasiertes Modell (LE3)

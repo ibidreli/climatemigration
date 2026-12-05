@@ -1,0 +1,26 @@
+groesse,jahr,kampagne,kultur,wert,einheit,datentyp,quelle,pdf_seite,hinweis
+flaeche_region,2013,,,1118100,ha,Daten,"ANSD, SES Kaffrine 2013, Tab. I.2",16,"11181 km2; aufgedruckte Seite 21; gleicher Wert in SES 2022-2023, Kap. I, S. 13"
+waelder_klassiert,,,,251850,ha,Daten,"IDEACONSULT/SACI für AfDB, Etude de faisabilité de l'Agropole Centre, PAR Module régional de Kaffrine, Résumé non technique",,"13 massifs classés, taux de classement 22.5 %; aufgedruckte Seite 9; Dokument ohne Datum, Konsultationen 2021"
+bebaute_flaeche,2009,2009/2010,Total,436606,ha,Erhebung,"ANSD, SES Kaffrine 2013, Tab. X.6 (Total Général)",106,"Superficies emblavées, alle Kulturen; aufgedruckte Seite 111"
+bebaute_flaeche,2010,2010/2011,Total,517108,ha,Erhebung,"ANSD, SES Kaffrine 2013, Tab. X.6 (Total Général)",106,"Superficies emblavées, alle Kulturen; aufgedruckte Seite 111"
+bebaute_flaeche,2011,2011/2012,Total,327634,ha,Erhebung,"ANSD, SES Kaffrine 2013, Tab. X.6 (Total Général)",106,"Superficies emblavées, alle Kulturen; aufgedruckte Seite 111"
+bebaute_flaeche,2012,2012/2013,Total,323814,ha,Erhebung,"ANSD, SES Kaffrine 2013, Tab. X.6 (Total Général)",106,"Superficies emblavées, alle Kulturen; aufgedruckte Seite 111"
+bebaute_flaeche,2013,2013/2014,Total,334572,ha,Erhebung,"ANSD, SES Kaffrine 2013, Tab. X.6 (Total Général)",106,"Superficies emblavées, alle Kulturen; aufgedruckte Seite 111; Text X.3.1 nennt 334576"
+bebaute_flaeche,2022,2022/2023,Mil,150011,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Mil,179227,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Sorgho,64775,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Sorgho,68323,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Mais,42850,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Mais,41531,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Riz,440,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Riz,590,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-3",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Arachide d'huilerie,228368,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Arachide d'huilerie,235481,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Manioc,521,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Manioc,602,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Pasteque,8882,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Pasteque,9240,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Sesame,24504,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Sesame,37398,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2022,2022/2023,Niebe,2668,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
+bebaute_flaeche,2023,2023/2024,Niebe,2694,ha,Erhebung,"ANSD, SES Kaffrine 2022-2023, Tab. XVIII-4",108,Source DRDR Kaffrine 2024
