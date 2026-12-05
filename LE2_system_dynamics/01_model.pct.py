@@ -7,7 +7,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.6
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python (mss-sd)
 #     language: python
@@ -1469,7 +1469,8 @@ plt.show()
 #
 # Das Land wird um **2040** knapp, also vor dem Ende des Horizonts.
 #
-# - **Modell:** Mit `elast_arbeit` = **0.3** wächst die Produktion ohnehin langsamer als die Bevölkerung. Die Flächengrenze stützt diese Annahme, ein Umbau des Modells ist nicht nötig
+# - **Modell:** Mit `elast_arbeit` = **0.3** wächst die Produktion schon heute langsamer als die Bevölkerung, das Modell bildet knapper werdendes Land also teilweise ab. Auf einen Umbau wird deshalb verzichtet
+# - **Erwarteter Effekt:** Ab etwa **2040** würde zusätzliche Arbeit die Produktion kaum mehr erhöhen. Das Modell überschätzt danach die Produktion pro Kopf und unterschätzt die Abwanderung tendenziell. Betroffen sind nur die letzten rund zehn Jahre des Horizonts
 # - **Unsicherheit:** Das verfügbare Land ist eine Obergrenze, Siedlungen und Weideland sind nicht abgezogen. Die Grenze liegt eher früher
 #
 # Damit sind Struktur, Validierung, Szenarien und Sensitivität beisammen und können zusammengefasst werden.
@@ -1499,7 +1500,7 @@ plt.show()
 # **Limitationen der Struktur**
 # - Nur dauerhafte Abwanderung, saisonale Migration ist rund viermal häufiger und wäre ein anderes Modell
 # - Keine Altersstruktur, konstantes natürliches Wachstum ab **2024**, keine eigene Wasserbilanz
-# - Keine Flächengrenze im Modell. Laut Abschätzung in `2.8.5) Flächengrenze` wird das Land um **2040** knapp
+# - Keine Flächengrenze im Modell. Laut Abschätzung in `2.8.5) Flächengrenze` wird das Land um **2040** knapp, danach unterschätzt das Modell die Abwanderung tendenziell
 # - Ein Ertragsindex für Hirse und Erdnuss, obwohl beide unterschiedlich auf Regen reagieren
 # - Der Jahresschritt unterschätzt die kumulierte Abwanderung um rund **3 %**
 # - Die Nichtlinearitäten aus LE1 sind vereinfacht. Der Ertrag sinkt linear mit dem Niederschlag, ein Ernteausfall unter einer Mindestmenge Regen fehlt. Ebenso fehlen sehr arme Haushalte, die sich das Wegziehen nicht leisten können. Beides wäre ein Fall für ein agentenbasiertes Modell (LE3)

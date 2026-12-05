@@ -8,7 +8,7 @@
 
 ### **Ort**
 
-Region Kaffrine im Senegal (Sahel-Zone) und die Menschen, die von dort dauerhaft wegziehen. Zuwanderung wird im Simulationsmodell (LE2) als einfacher Zufluss berücksichtigt. Nicht betrachtet werden Zielorte, Rückkehr, saisonale Migration, Konflikte, Politik und Wirtschaftskrisen.
+Region Kaffrine im Senegal (Sahel-Zone) und die Menschen, die von dort dauerhaft wegziehen. Zuzug bedeutet Zuzüge aus anderen Regionen Senegals nach Kaffrine (13 645 Personen von 2018 bis 2023 laut Volkszählung 2023). Er ist nicht Teil der Causal Loop Map und wird im Simulationsmodell (LE2) als einfacher Zufluss mit konstanter Rate berücksichtigt. Nicht betrachtet werden Zielorte, Rückkehr, saisonale Migration, Konflikte, Politik und Wirtschaftskrisen.
 
 ### **Zeitraum**
 
@@ -46,7 +46,7 @@ Alle Faktoren der Cluster Map stehen in Teil 02 der Causal Loop Map (Detailmodul
 | Soziale Netzwerke | ja, als «Abgewanderte Personen» | Netzwerke entstehen durch bereits Weggezogene, diese lassen sich zählen (Schleife R2) |
 | Rücküberweisungen | ja | Schleife B2 |
 | Dürre | nein | ist zu wenig Niederschlag, würde denselben Effekt doppelt zählen |
-| Temperatur, Boden, Anbaufläche, Wasserbedarf | nein | wirken indirekt oder langsam, Anbaufläche als gleichbleibend angenommen |
+| Temperatur, Boden, Anbaufläche, Wasserbedarf | nein | wirken indirekt oder langsam. Die Anbaufläche ist nicht Teil des Kernmodells, LE2 schätzt in `2.8.5) Flächengrenze` ab, wann das Land knapp wird |
 | Lebensmittelpreise, Kaufkraft, wirtschaftliche Alternativen | nein | hängen von Märkten ausserhalb ab, als gleichbleibend angenommen |
 | Familiäre Abhängigkeiten | nein | Wirkung unklar: können zum Bleiben oder zum Gehen führen |
 | Behörden, Hilfsprogramme, Bewässerung | nein | mögliche Massnahmen, werden in LE4 als Szenarien getestet |

@@ -42,6 +42,7 @@ Untersucht wird, wie stark Dürren über Ertrag und Einkommen die dauerhafte Abw
 - **Ertrag ausserhalb der Stichprobe (Schätzung bis 2018, Vorhersage 2019–2023):** Der Niederschlag verbessert die Vorhersage für Hirse (12.1 % statt 17.8 % mittlerer Fehler), nicht aber für Erdnuss (17.9 % statt 5.4 %)
 - **Zeitschritt:** dt = 0.25 statt 1 ändert die Bevölkerung um weniger als 1 % und die kumulierte Abwanderung um +2.6 %
 - **Plausibilität:** Anfangswerte, Bestandsbilanz, Wertebereich, Wirkungsrichtung und Parameterdokumentation werden bei jedem Lauf geprüft
+- **Weitere Backtests:** Die Wegzüge passen wegen der Kalibrierung zwangsläufig, unabhängig geprüft sind nur die Bevölkerung 2023 und der Netzwerkanteil. Aussagekräftiger wären ein Transfer auf eine andere Region (etwa Kaolack), eine jährliche Migrationsreihe und ein Vergleich der Produktion pro Kopf. Skizze mit benötigten Daten im Notebook, Abschnitt `2.6.5) Weitere Backtests`
 
 ## **5. Szenarien und Sensitivität**
 
@@ -57,13 +58,14 @@ Untersucht wird, wie stark Dürren über Ertrag und Einkommen die dauerhafte Abw
 - **Produktivität ab 2024:** 2 % Wachstum pro Jahr senkt die Abwanderung um 23.4 %
 - **Verzögerung:** 2 bzw. 3 Jahre ändern die Abwanderung um −1.6 % bzw. −2.8 %
 - **R1 oder B1:** B1 überwiegt. Eine Abwanderungsspirale über fehlende Arbeitskräfte entsteht nur bei schrumpfender Bevölkerung
+- **Flächengrenze:** Grobe Abschätzung mit 866 250 ha verfügbarem Land und 0.70 ha bebauter Fläche pro Kopf. Das Land wird um 2040 knapp. Das Modell hat keine Flächengrenze und unterschätzt die Abwanderung danach tendenziell (Notebook, Abschnitt `2.8.5) Flächengrenze`)
 
 ## **6. Erkenntnisse und Grenzen**
 
 - Dürren erhöhen die dauerhafte Abwanderung messbar, sind aber nicht der dominierende Treiber
 - Entscheidend ist, ob die Landwirtschaft mit dem Bevölkerungswachstum Schritt hält. Der Anstieg der Abwanderungsrate im Basislauf folgt aus der Annahme stagnierender Produktivität
 - Die wichtigsten Wissenslücken sind die Reaktion der Abwanderung auf das Einkommen (für den Dürreeffekt) sowie Netzwerkeffekte und eine Migrationszeitreihe (für die gesamte Abwanderung), nicht genauere Klimadaten
-- Nur dauerhafte Abwanderung, keine Altersstruktur, ein Ertragsindex für zwei Kulturen, Nichtlinearitäten aus LE1 linear vereinfacht, wenige unabhängige Vergleichswerte für den Backtest
+- Nur dauerhafte Abwanderung, keine Altersstruktur, keine Flächengrenze, ein Ertragsindex für zwei Kulturen, Nichtlinearitäten aus LE1 linear vereinfacht, wenige unabhängige Vergleichswerte für den Backtest
 - Szenarien sind keine Prognosen
 
 ## **7. Dateien**

@@ -6,7 +6,7 @@ Zusammenfassung der Systemkarte `01_system_map.md`. Karten, Begründungen und sy
 
 - **Ort:** Region Kaffrine (Senegal) im Sahel, dauerhafte Abwanderung über die Regionsgrenze
 - **Von aussen vorgegeben:** Niederschlag
-- **Ausserhalb:** Zielorte, Rückkehr, saisonale Migration, Konflikte, Politik und Wirtschaftskrisen. Zuzug in LE2 als einfacher Zufluss
+- **Ausserhalb:** Zielorte, Rückkehr, saisonale Migration, Konflikte, Politik und Wirtschaftskrisen. Zuzug aus anderen Regionen Senegals in LE2 als einfacher Zufluss
 - **Zeit:** Backtest 2013–2023, Szenarien 2024–2050
 
 ## **2. Karten**
