@@ -35,7 +35,7 @@
 # | `2.3) Modellstruktur` | Stocks, Flows, Converter, Verzögerung, Schleifen, Umsetzung in BPTK-Py |
 # | `2.4) Zeitschritt und Parameter` | Zeithorizont, Parametertabelle, Kalibrierung |
 # | `2.5) Basislauf` | Entwicklung ohne zusätzliche Dürren |
-# | `2.6) Validierung` | Backtest, Test ausserhalb der Stichprobe, numerische Robustheit, Plausibilitätsprüfung |
+# | `2.6) Validierung` | Backtest, Test ausserhalb der Stichprobe, numerische Robustheit, Plausibilitätsprüfung, weitere Backtests |
 # | `2.7) Szenarien` | wiederkehrende Dürren und trockeneres Klima |
 # | `2.8) Sensitivität` | Parameterbandbreiten, Verzögerung, Ertragstrend, R1 oder B1, Flächengrenze |
 # | `2.9) Erkenntnisse und Limitationen` | Zusammenfassung und Grenzen des Modells |
@@ -1103,6 +1103,30 @@ print("Alle Prüfungen bestanden")
 # - **Wertebereich:** Keine negativen Bestände oder Raten
 # - **Richtung:** Ein trockeneres Klima erhöht die Abwanderung
 # - **Dokumentation:** Jeder Parameter hat Einheit, Quelle und Status
+
+# %% [markdown]
+# ### **2.6.5) Weitere Backtests**
+#
+# Ein Modell lässt sich nicht als richtig beweisen. Ein Backtest kann nur zeigen, dass es stimmen kann, oder dass es falsch ist. Je unabhängiger die Vergleichsdaten, desto mehr sagt ein bestandener Test aus.
+#
+# **Ausgangslage:**
+# - Die Wegzüge in `2.6.1)` passen zwangsläufig
+#     - `abwanderungsrate_basis` wurde so eingestellt, dass das Modell die **27'588** Wegzüge **2018** bis **2023** der Volkszählung trifft
+#     - Ein Vergleich mit genau diesen Wegzügen bestätigt deshalb nur die Kalibrierung, nicht das Modell
+# - Echt geprüft sind nur die Bevölkerung **2023** und der Netzwerkanteil
+#
+# **Mögliche weitere Backtests:**
+#
+# | Test | Vorgehen | Benötigte Daten | Modell fällt durch, wenn | Verfügbar |
+# |---|---|---|---|---|
+# | Transfer | Modell mit denselben Parametern auf eine andere Region anwenden, etwa Kaolack, nur Anfangswerte und Niederschlag austauschen | Volkszählungen **2013** und **2023**, Niederschlag, Erträge der Region | Bevölkerung oder Wegzüge **2023** deutlich stärker abweichen als in Kaffrine | Volkszählungen und CHIRPS ja, Erträge zu prüfen |
+# | Jährliche Flüsse | Simulierte Wegzüge Jahr für Jahr mit einer jährlichen Reihe vergleichen | Wegzüge und Zuzüge pro Jahr | die Abwanderung ein Jahr nach einer Dürre nicht steigt, etwa **2015** nach **2014** | nein, nur Fünfjahresfenster |
+# | Produktion pro Kopf | Simulierten Produktionsindex pro Kopf mit Fläche mal Ertrag pro Kopf aus den Erhebungen vergleichen | Fläche und Ertrag aller Kulturen, Bevölkerung pro Jahr | die Produktion in den Daten klar anders mit der Bevölkerung wächst als mit `elast_arbeit` = **0.3** | teilweise, ANSD SES **2009** bis **2013** und **2017** bis **2023** mit Lücken |
+#
+# **Einordnung:**
+# - **Am einfachsten umsetzbar:** der Transfer, weil Volkszählungen und Niederschlag für alle Regionen vorliegen
+# - **Am aussagekräftigsten für die Leitfrage:** eine jährliche Migrationsreihe, weil nur sie die Wirkung einzelner Dürren zeigt. Sie fehlt aber
+# - **Hinweis aus den Daten:** Die bebaute Fläche pro Kopf stieg von **2013** bis **2023** (siehe `2.8.5) Flächengrenze`). Das deutet darauf hin, dass `elast_arbeit` = **0.3** die Produktion bis **2023** eher unterschätzt
 #
 # Das validierte Modell kann nun für Szenarien verwendet werden.
 
