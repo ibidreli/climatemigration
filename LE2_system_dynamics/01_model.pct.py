@@ -384,6 +384,20 @@ plt.show()
 # ![Stock-and-Flow-Diagramm](stock_flow_diagram.png)
 #
 # Quelle des Diagramms ist `stock_flow_diagram.dot` (Graphviz).
+#
+# Die Tabellen verwenden die Namen aus dem Code. In den Formeln dieses Kapitels stehen folgende Symbole:
+#
+# | Symbol | Name im Code | Einheit | Art |
+# |---|---|---|---|
+# | $t$ | Zeit | Jahr | Variable |
+# | $W$ | `wasserverfuegbarkeit_index` | Index | Variable |
+# | $D$ | `druck` | Index | Variable |
+# | $D_v$ | `druck_verzoegert` | Index | Variable (Stock) |
+# | $b$ | `elast_ertrag` | - | Konstante, 0.7 |
+# | $g$ | `ertrag_trend` | 1/Jahr | Konstante, 3.5 % |
+# | $\tau$ | `verzoegerung` | Jahre | Konstante, 1 |
+#
+# $b$ und $g$ sind die gerundeten Mittel der Regressionswerte $b$ und $c$ aus Abschnitt `2.2.3) Ertrag`.
 
 # %% [markdown]
 # ### **2.3.1) Stocks und Flows**
@@ -445,7 +459,9 @@ plt.show()
 # - **Biflow:** Der Druck kann steigen und sinken. Normale Flows dürfen in BPTK-Py nicht negativ werden, deshalb ist die Anpassung ein Biflow
 # - **Anfangswert:** Druck aus dem Erntejahr **2012**
 #
-# Mit $\tau = 1$ Jahr und `dt` = 1 Jahr entspricht die Verzögerung erster Ordnung einer reinen Verschiebung um ein Jahr. Das ist für eine Ernte pro Jahr inhaltlich gewollt und wird in Abschnitt `2.6.3) Numerische Robustheit` geprüft.
+# Es gibt zwei Arten von Verzögerung. Bei einer Verzögerung erster Ordnung passt sich $D_v$ mit der Zeitkonstante $\tau$ an $D$ an, die Wirkung einer Dürre verteilt sich über mehrere Jahre. Bei einer konstanten Verzögerung kommt das Signal unverändert genau $\tau$ später an. Inhaltlich meinen wir eine konstante Verzögerung: Die Ernte eines Jahres wirkt auf die Abwanderung in der folgenden Trockenzeit.
+#
+# Mit $\tau = 1$ Jahr und `dt` = 1 Jahr rechnet die Verzögerung erster Ordnung genau so, es gilt $D_v(t) = D(t-1)$. Bei kleinerem Zeitschritt (Abschnitt `2.6.3) Numerische Robustheit`) und bei längeren Verzögerungen (Abschnitt `2.8.2) Verzögerung`) glättet sie dagegen, statt nur zu verschieben.
 
 # %% [markdown]
 # ### **2.3.4) Schleifen des simulierten Systems**
@@ -673,7 +689,7 @@ def simuliere(niederschlag, ref, params=None, name="basis"):
 # - **Ende 2050:** Szenariohorizont aus LE1
 # - **Zeitschritt 1 Jahr:** Niederschlag und Ertrag liegen jährlich vor, es gibt eine Regenzeit und eine Ernte pro Jahr
 #
-# Die übliche Faustregel verlangt einen Zeitschritt von höchstens einem Viertel der kleinsten Zeitkonstante. Die kleinste Zeitkonstante ist die Verzögerung von einem Jahr. Die Regel ist hier bewusst verletzt, weil das System einen Jahrestakt hat. Ob das die Ergebnisse verzerrt, wird mit kleineren Zeitschritten geprüft.
+# Die übliche Faustregel verlangt einen Zeitschritt von höchstens einem Viertel der kleinsten Zeitkonstante. Sie gilt für Verzögerungen erster Ordnung. Eine konstante Verzögerung wird exakt gerechnet, wenn sie ein ganzes Vielfaches des Zeitschritts ist. Unsere Verzögerung von einem Jahr ist inhaltlich eine konstante Verzögerung (Abschnitt `2.3.3) Verzögerung`) und wird mit `dt` = 1 genau so gerechnet, auch wenn die Faustregel formal verletzt ist. Ob der Jahrestakt die übrigen Ergebnisse verzerrt, wird mit kleineren Zeitschritten geprüft.
 
 # %% [markdown]
 # ### **2.4.2) Parameter und Kalibrierung**

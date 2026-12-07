@@ -48,8 +48,15 @@ Alle Faktoren der Cluster Map stehen in Teil 02 der Causal Loop Map (Detailmodul
 | Dürre | nein | ist zu wenig Niederschlag, würde denselben Effekt doppelt zählen |
 | Temperatur, Boden, Anbaufläche, Wasserbedarf | nein | wirken indirekt oder langsam. Die Anbaufläche ist nicht Teil des Kernmodells, LE2 schätzt in `2.8.5) Flächengrenze` ab, wann das Land knapp wird |
 | Lebensmittelpreise, Kaufkraft, wirtschaftliche Alternativen | nein | hängen von Märkten ausserhalb ab, als gleichbleibend angenommen |
-| Familiäre Abhängigkeiten | nein | Wirkung unklar: können zum Bleiben oder zum Gehen führen |
+| Familiäre Abhängigkeiten | nein | zwei gegenläufige Mechanismen, siehe unten |
 | Behörden, Hilfsprogramme, Bewässerung | nein | mögliche Massnahmen, werden in LE4 als Szenarien getestet |
+
+Familiäre Abhängigkeiten wirken über zwei verschiedene Mechanismen:
+
+- **Bleiben:** Wer Eltern oder Kinder versorgt, auf dem Feld der Familie mitarbeitet oder später Land der Familie übernimmt, zieht seltener weg.
+- **Gehen:** Familien schicken gezielt eine Person weg, damit Rücküberweisungen das Einkommen absichern, besonders nach schlechten Ernten.
+
+Welcher Mechanismus überwiegt, ist von Haushalt zu Haushalt verschieden, und für Kaffrine haben wir dazu keine Daten. Das Gehen ist über Netzwerk (R2) und Rücküberweisungen (B2) teilweise im Kernmodell enthalten, das Bleiben fehlt.
 
 ## **4. Stakeholder Map**
 
