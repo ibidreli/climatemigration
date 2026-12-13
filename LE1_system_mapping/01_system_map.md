@@ -49,7 +49,7 @@ Alle Faktoren der Cluster Map stehen in Teil 02 der Causal Loop Map (Detailmodul
 | Temperatur, Boden, Anbaufläche, Wasserbedarf | nein | wirken indirekt oder langsam. Die Anbaufläche ist nicht Teil des Kernmodells, LE2 schätzt in `2.8.5) Flächengrenze` ab, wann das Land knapp wird |
 | Lebensmittelpreise, Kaufkraft, wirtschaftliche Alternativen | nein | hängen von Märkten ausserhalb ab, als gleichbleibend angenommen |
 | Familiäre Abhängigkeiten | nein | zwei gegenläufige Mechanismen, siehe unten |
-| Behörden, Hilfsprogramme, Bewässerung | nein | mögliche Massnahmen, werden in LE4 als Szenarien getestet |
+| Behörden, Hilfsprogramme, Bewässerung | nein | mögliche Massnahmen, LE4 skizziert daraus Handlungsoptionen, rechnet sie aber nicht |
 
 Familiäre Abhängigkeiten wirken über zwei verschiedene Mechanismen:
 

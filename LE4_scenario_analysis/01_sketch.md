@@ -155,7 +155,7 @@ Der Mehrwert gegenüber der Regression wäre die räumliche Auflösung nach Dép
 - Die Wirkung der Handlungsoptionen ist angenommen, nicht gemessen
 - Ein einziger Ertragsindex für Nahrung und Einkommen, obwohl Hirse und Erdnuss unterschiedlich reagieren
 - Nur dauerhafte Abwanderung. Saisonale Migration, eine häufige Reaktion auf Dürren, fehlt
-- Die einflussreichste Annahme (Netzwerkwirkung) ist nicht durch Daten gestützt
+- Die einflussreichsten Annahmen sind nicht durch Daten gestützt: für den Dürreeffekt die Wirkung des Einkommens, für die gesamte Abwanderung die Netzwerkwirkung
 
 **Weiterführende Fragen**
 - Wie ändern sich die Ergebnisse, wenn Hirse (Nahrung) und Erdnuss (Einkommen) getrennt modelliert werden?
