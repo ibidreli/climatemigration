@@ -29,7 +29,7 @@ Untersucht wird, wie stark Dürren über Ertrag und Einkommen die dauerhafte Abw
 - **Wirkungskette:** Niederschlag → Ertrag (mit Produktivität) → Produktion → Haushaltseinkommen pro Kopf → Abwanderungsdruck → Abwanderungsrate
 - **Netzwerk:** wirkt wie die Rücküberweisungen über den Anteil der Abgewanderten an der Bevölkerung, nicht über ihre absolute Zahl
 - **Abwanderungsdruck:** nur über das Einkommen pro Kopf. Die Nahrung pro Person ist dasselbe Signal und bleibt Kenngrösse, um eine Doppelzählung zu vermeiden
-- **Verzögerung:** erster Ordnung mit 1 Jahr (Ernte im Herbst, Abwanderung in der folgenden Trockenzeit)
+- **Verzögerung:** 1 Jahr (Ernte im Herbst, Abwanderung in der folgenden Trockenzeit), umgesetzt als Verzögerung erster Ordnung, die mit `dt` = 1 einer Verschiebung um ein Jahr entspricht
 - **Schleifen:** R1 Arbeitskräfte, B1 Versorgung pro Kopf, R2 Netzwerk, B2 Rücküberweisungen, R3 natürliches Wachstum
 - **Diagramm:** Stock-and-Flow-Diagramm in `stock_flow_diagram.png`, Quelle `stock_flow_diagram.dot`
 

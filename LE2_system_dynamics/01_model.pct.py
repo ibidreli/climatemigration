@@ -371,7 +371,7 @@ plt.show()
 # - Die Standardfehler sind mit **0.17** und **0.38** gross, die Schätzung ist unsicher
 #
 # **Trend**
-# - Hirse **+5.1 %**, Erdnuss **+2.2 %** pro Jahr. Das Modell verwendet bis **2023** das gerundete Mittel von **3.5 %** pro Jahr
+# - Hirse **+5.1 %**, Erdnuss **+2.2 %** pro Jahr. Das Modell verwendet bis **2023** **3.5 %** pro Jahr, leicht unter dem Mittel von **3.65 %**
 # - Ob der Trend nach **2023** anhält, ist offen. Die Referenz rechnet mit Stagnation, fortgesetztes Wachstum wird als Variante geprüft
 #
 # Damit sind Klimatreiber, Bevölkerung und Ertrag quantifiziert und können in die Modellstruktur übertragen werden.
@@ -397,7 +397,7 @@ plt.show()
 # | $g$ | `ertrag_trend` | 1/Jahr | Konstante, 3.5 % |
 # | $\tau$ | `verzoegerung` | Jahre | Konstante, 1 |
 #
-# $b$ und $g$ sind die gerundeten Mittel der Regressionswerte $b$ und $c$ aus Abschnitt `2.2.3) Ertrag`.
+# $b$ ist das gerundete Mittel der Regressionswerte $b$ aus Abschnitt `2.2.3) Ertrag`, $g$ liegt leicht unter dem Mittel der Regressionswerte $c$ (**3.65 %**).
 
 # %% [markdown]
 # ### **2.3.1) Stocks und Flows**
@@ -740,7 +740,7 @@ PARAMS = {
     "elast_ertrag": Param(0.7, "-", "10 % weniger Regen = 7 % weniger Ertrag",
                           "ANSD SES 2013-2023, Regression mit Trend: Hirse 0.46, Erdnuss 0.94; Mittel gerundet", "Daten"),
     "ertrag_trend": Param(0.035, "1/Jahr", "Produktivitätswachstum des Ertrags 2013-2023",
-                          "ANSD SES 2013-2023, Regression mit Trend: Hirse 5.1 %, Erdnuss 2.2 %; Mittel gerundet", "Daten"),
+                          "ANSD SES 2013-2023, Regression mit Trend: Hirse 5.1 %, Erdnuss 2.2 %; leicht unter dem Mittel 3.65 %", "Daten"),
     "ertrag_trend_zukunft": Param(0.0, "1/Jahr", "Produktivitätswachstum ab 2024 (Referenz: Stagnation)",
                                   "Annahme; Variante mit fortgesetztem Wachstum in der Sensitivitätsanalyse", "Annahme"),
     "elast_arbeit": Param(0.3, "-", "10 % weniger Arbeitskräfte = 3 % weniger Produktion (R1)", "Annahme", "Annahme"),
@@ -1333,6 +1333,8 @@ tabelle_sens.loc[sens_zusatz.index[::-1]].style.format(
 #
 # Die Verzögerung wird separat mit 1, 2 und 3 Jahren geprüft. Eine Halbierung auf 0.5 Jahre wäre kürzer als der Zeitschritt und numerisch nicht sinnvoll.
 #
+# Gerechnet wird weiterhin mit einer Verzögerung erster Ordnung. Bei 2 und 3 Jahren verteilt sie die Wirkung über mehrere Jahre, statt sie konstant zu verschieben (Abschnitt `2.3.3) Verzögerung`).
+#
 # **Daten (Szenario):**
 # - `szenarien["duerren"]` aus Abschnitt `2.7) Szenarien`
 
@@ -1518,7 +1520,7 @@ plt.show()
 # - Keine Altersstruktur, konstantes natürliches Wachstum ab **2024**, keine eigene Wasserbilanz
 # - Keine Flächengrenze im Modell. Laut Abschätzung in `2.8.5) Flächengrenze` wird das Land um **2040** knapp, danach unterschätzt das Modell die Abwanderung tendenziell
 # - Ein Ertragsindex für Hirse und Erdnuss, obwohl beide unterschiedlich auf Regen reagieren
-# - Der Jahresschritt unterschätzt die kumulierte Abwanderung um rund **3 %**
+# - Mit kleinerem Zeitschritt liegt die kumulierte Abwanderung um rund **3 %** höher (Abschnitt `2.6.3) Numerische Robustheit`)
 # - Die Nichtlinearitäten aus LE1 sind vereinfacht. Der Ertrag sinkt linear mit dem Niederschlag, ein Ernteausfall unter einer Mindestmenge Regen fehlt. Ebenso fehlen sehr arme Haushalte, die sich das Wegziehen nicht leisten können. Beides wäre ein Fall für ein agentenbasiertes Modell (LE3)
 #
 # **Interpretation**
